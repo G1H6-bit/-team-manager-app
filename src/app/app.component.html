@@ -1,0 +1,145 @@
+<div class="app-container">
+  <h1>👥 Team Manager</h1>
+
+  <!-- ============ ADD MEMBER FORM ============ -->
+  <section class="card form-card">
+    <h2>Add New Member</h2>
+
+    <form (ngSubmit)="addMember()" #memberForm="ngForm">
+      <div class="form-row">
+        <label for="name">Name</label>
+        <input
+          id="name"
+          type="text"
+          name="name"
+          placeholder="e.g. Ahmed"
+          [(ngModel)]="newMember.name"
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="age">Age</label>
+        <input
+          id="age"
+          type="number"
+          name="age"
+          placeholder="e.g. 28"
+          [(ngModel)]="newMember.age"
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="department">Department</label>
+        <select id="department" name="department" [(ngModel)]="newMember.department">
+          @for (dept of departments; track dept) {
+            <option [value]="dept">{{ dept }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-row checkbox-row">
+        <label for="available">Available</label>
+        <input
+          id="available"
+          type="checkbox"
+          name="available"
+          [(ngModel)]="newMember.available"
+        />
+      </div>
+
+      <button type="submit" class="btn primary">Add Member</button>
+    </form>
+
+    @if (formErrors.length > 0) {
+      <ul class="form-errors">
+        @for (error of formErrors; track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- ============ FILTER + VIEW SWITCHER ============ -->
+  <section class="card controls-card">
+    <div class="control-group">
+      <span class="control-label">Filter by Department:</span>
+      <div class="chip-group">
+        <button
+          class="chip"
+          [class.active]="selectedDepartment === 'All'"
+          (click)="setFilter('All')"
+        >
+          All Departments
+        </button>
+        @for (dept of departments; track dept) {
+          <button
+            class="chip"
+            [class.active]="selectedDepartment === dept"
+            (click)="setFilter(dept)"
+          >
+            {{ dept }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">View:</span>
+      <div class="chip-group">
+        <button class="chip" [class.active]="viewMode === 'card'" (click)="setViewMode('card')">
+          Card View
+        </button>
+        <button class="chip" [class.active]="viewMode === 'list'" (click)="setViewMode('list')">
+          List View
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEAM MEMBERS DISPLAY ============ -->
+  <section class="card members-card">
+    @if (members.length === 0) {
+      <p class="empty-state">No team members yet. Add your first member above! 🚀</p>
+    } @else if (filteredMembers.length === 0) {
+      <p class="empty-state">No members found in "{{ selectedDepartment }}" department.</p>
+    } @else {
+      @switch (viewMode) {
+        @case ('card') {
+          <div class="card-grid">
+            @for (member of filteredMembers; track member.id) {
+              <div class="member-card" [class.unavailable]="!member.available">
+                <h3>{{ member.name }}</h3>
+                <p><strong>Age:</strong> {{ member.age }}</p>
+                <p><strong>Department:</strong> {{ member.department }}</p>
+                <p>
+                  <strong>Status:</strong>
+                  <span class="status-badge" [class.available]="member.available" [class.unavailable]="!member.available">
+                    {{ member.available ? 'Available' : 'Unavailable' }}
+                  </span>
+                </p>
+                <button class="btn toggle" (click)="toggleAvailability(member)">
+                  Toggle Status
+                </button>
+              </div>
+            }
+          </div>
+        }
+        @case ('list') {
+          <ul class="member-list">
+            @for (member of filteredMembers; track member.id) {
+              <li [class.unavailable]="!member.available">
+                <span class="list-text">
+                  {{ member.name }} - {{ member.department }} -
+                  {{ member.available ? '✔️' : '❌' }}
+                </span>
+                <button class="btn toggle small" (click)="toggleAvailability(member)">
+                  Toggle
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  </section>
+</div>
